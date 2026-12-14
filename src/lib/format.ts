@@ -1,0 +1,42 @@
+import type { MetalColor, MetalType, Product } from "./types";
+
+const tl = new Intl.NumberFormat("tr-TR", {
+  style: "currency",
+  currency: "TRY",
+  maximumFractionDigits: 0,
+});
+
+export const formatTL = (value: number) => tl.format(value);
+
+export function discountPercent(p: Pick<Product, "price" | "sale_price">) {
+  if (!p.price || !p.sale_price || p.sale_price >= p.price) return null;
+  return Math.round((1 - p.sale_price / p.price) * 100);
+}
+
+const metalLabels: Record<MetalType, string> = { altin: "Altın", gumus: "Gümüş", platin: "Platin" };
+const colorLabels: Record<MetalColor, string> = {
+  sari: "Sarı",
+  beyaz: "Beyaz",
+  rose: "Rose",
+  karisik: "Karışık",
+};
+
+/** "14 Ayar Beyaz Altın · 1,80 gr" */
+export function metalSummary(p: Pick<Product, "metal" | "ayar" | "color" | "gram">) {
+  const parts = [
+    p.ayar ? `${p.ayar} Ayar` : null,
+    p.color ? colorLabels[p.color] : null,
+    metalLabels[p.metal],
+  ].filter(Boolean);
+  const gram = p.gram ? ` · ${p.gram.toLocaleString("tr-TR")} gr` : "";
+  return parts.join(" ") + gram;
+}
+
+/** Ürün kodu ve adıyla hazır WhatsApp mesaj linki */
+export function whatsappLink(phone: string | null, product?: Pick<Product, "name" | "sku">) {
+  const number = (phone ?? "").replace(/\D/g, "");
+  const text = product
+    ? `Merhaba, ${product.name}${product.sku ? ` (Kod: ${product.sku})` : ""} hakkında bilgi almak istiyorum.`
+    : "Merhaba, bilgi almak istiyorum.";
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}

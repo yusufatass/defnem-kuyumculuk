@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+/* =========================================================
+   Defnem — koyu & lüks tasarım sistemi
+   Renkleri buradan değiştir; tüm site bu token'ları kullanır.
+   ========================================================= */
+
+@theme {
+  /* Zemin katmanları */
+  --color-ink: #0b0b0c;        /* sayfa zemini */
+  --color-coal: #121214;       /* kart / bölüm zemini */
+  --color-graphite: #1b1b1f;   /* hover, input */
+  --color-line: #2a2a2f;       /* ince çizgiler */
+
+  /* Altın tonları */
+  --color-gold: #c9a45c;
+  --color-gold-light: #e6cc92;
+  --color-gold-dark: #9c7c3c;
+
+  /* Metin */
+  --color-ivory: #f3eee5;
+  --color-mist: #a39d93;       /* ikincil metin */
+
+  --font-serif: "Cormorant Garamond Variable", "Times New Roman", serif;
+  --font-sans: "Manrope Variable", system-ui, sans-serif;
+
+  --tracking-luxe: 0.28em;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-ivory);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--color-gold);
+  color: var(--color-ink);
+}
+
+@layer components {
+  /* Küçük, aralıklı büyük harf etiket: "YENİ KOLEKSİYON" */
+  .eyebrow {
+    @apply text-[11px] font-medium uppercase tracking-[var(--tracking-luxe)] text-gold;
+  }
+
+  .heading {
+    @apply font-serif font-light text-ivory;
+  }
+
+  /* Altın çizgi ayırıcı */
+  .gold-rule {
+    @apply h-px w-16 bg-gradient-to-r from-transparent via-gold to-transparent;
+  }
+
+  .btn-gold {
+    @apply inline-flex items-center justify-center gap-2 border border-gold bg-gold px-7 py-3
+      text-xs font-semibold uppercase tracking-[0.2em] text-ink transition
+      hover:bg-gold-light hover:border-gold-light;
+  }
+
+  .btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 border border-gold/60 px-7 py-3
+      text-xs font-semibold uppercase tracking-[0.2em] text-gold transition
+      hover:border-gold hover:bg-gold/10;
+  }
+
+  .container-luxe {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+}
+
+/* =========================================================
+   Admin paneli
+   ========================================================= */
+@layer components {
+  .admin-card {
+    @apply border border-line bg-coal p-6;
+  }
+  .admin-label {
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.14em] text-mist;
+  }
+  .admin-input {
+    @apply w-full border border-line bg-graphite px-3 py-2.5 text-sm text-ivory outline-none
+      transition placeholder:text-mist/50 focus:border-gold/70 disabled:opacity-50;
+  }
+  .admin-btn {
+    @apply inline-flex items-center justify-center gap-2 bg-gold px-4 py-2.5 text-xs font-semibold
+      uppercase tracking-[0.14em] text-ink transition hover:bg-gold-light disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .admin-btn-ghost {
+    @apply inline-flex items-center justify-center gap-2 border border-line px-4 py-2.5 text-xs font-semibold
+      uppercase tracking-[0.14em] text-ivory/80 transition hover:border-gold/60 hover:text-gold disabled:opacity-50;
+  }
+  .admin-btn-danger {
+    @apply inline-flex items-center justify-center gap-2 border border-red-900/60 px-3 py-2 text-xs font-semibold
+      uppercase tracking-[0.14em] text-red-400 transition hover:border-red-500 hover:bg-red-950/40 disabled:opacity-50;
+  }
+}
