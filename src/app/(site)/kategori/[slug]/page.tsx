@@ -3,25 +3,15 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
-import { ProductCard } from "@/components/product/product-card";
-import { Filters } from "@/components/catalog/filters";
-import { SortSelect } from "@/components/catalog/sort-select";
+import { ProductResults, ProductResultsSkeleton } from "@/components/catalog/product-results";
 import { getCategoryProducts, getCategoryTree } from "@/lib/data";
-import {
-  applyFilters,
-  effectivePrice,
-  facetCounts,
-  filtersToQuery,
-  hasActiveFilters,
-  parseFilters,
-  sortProducts,
-  emptyFilters,
-} from "@/lib/catalog";
 import type { Category, CategoryWithChildren } from "@/lib/types";
 
 export async function generateStaticParams() {
   const tree = await getCategoryTree();
-  return tree.flatMap((root) => [root, ...root.children]).map((c) => ({ slug: c.slug }));
+  const slugs = tree.flatMap((root) => [root, ...root.children]).map((c) => c.slug);
+  // Cache Components en az bir parametre ister; hiç kategori yoksa 404'e düşen bir yer tutucu
+  return (slugs.length ? slugs : ["__kategori__"]).map((slug) => ({ slug }));
 }
 
 /** Slug'a göre kategori, üst kategorisi ve listelenecek kategori id'leri */
@@ -100,72 +90,14 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
         </ul>
       )}
 
-      <Suspense fallback={<ResultsSkeleton />}>
-        <Results ids={ids} basePath={basePath} searchParams={searchParams} />
+      <Suspense fallback={<ProductResultsSkeleton />}>
+        <ProductResults
+          products={getCategoryProducts(ids)}
+          basePath={basePath}
+          searchParams={searchParams}
+          emptyText="Bu kategoride henüz ürün yok. Yakında burada olacak."
+        />
       </Suspense>
-    </div>
-  );
-}
-
-async function Results({
-  ids,
-  basePath,
-  searchParams,
-}: {
-  ids: string[];
-  basePath: string;
-  searchParams: PageProps<"/kategori/[slug]">["searchParams"];
-}) {
-  const [all, raw] = await Promise.all([getCategoryProducts(ids), searchParams]);
-  const filters = parseFilters(raw);
-  const products = sortProducts(applyFilters(all, filters), filters.sort);
-
-  const prices = all.map(effectivePrice).filter((p): p is number => p != null);
-  const priceRange = prices.length ? { min: Math.min(...prices), max: Math.max(...prices) } : null;
-
-  if (all.length === 0) {
-    return (
-      <p className="mt-16 border border-line py-16 text-center text-sm text-mist">
-        Bu kategoride henüz ürün yok. Yakında burada olacak.
-      </p>
-    );
-  }
-
-  return (
-    <div className="mt-12 grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-12">
-      <aside>
-        <Filters basePath={basePath} filters={filters} facets={facetCounts(all)} priceRange={priceRange} />
-      </aside>
-
-      <section aria-label="Ürünler">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
-          <p className="text-sm text-mist" aria-live="polite">
-            <span className="text-ivory">{products.length}</span> ürün
-          </p>
-          <SortSelect basePath={basePath} filters={filters} />
-        </div>
-
-        {products.length > 0 ? (
-          <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3">
-            {products.map((p) => (
-              <ProductCard key={p.id} product={p} />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-10 border border-line py-16 text-center">
-            <p className="text-sm text-mist">Bu filtrelere uygun ürün bulunamadı.</p>
-            {hasActiveFilters(filters) && (
-              <Link
-                href={basePath + filtersToQuery({ ...emptyFilters, sort: filters.sort })}
-                scroll={false}
-                className="btn-ghost mt-6"
-              >
-                Filtreleri temizle
-              </Link>
-            )}
-          </div>
-        )}
-      </section>
     </div>
   );
 }
@@ -181,29 +113,5 @@ function Chip({ href, active, children }: { href: string; active: boolean; child
     >
       {children}
     </Link>
-  );
-}
-
-function ResultsSkeleton() {
-  return (
-    <div className="mt-12 grid gap-10 lg:grid-cols-[220px_1fr] lg:gap-12" aria-hidden>
-      <div className="hidden space-y-3 lg:block">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="h-4 animate-pulse bg-graphite" style={{ width: `${60 + (i % 3) * 15}%` }} />
-        ))}
-      </div>
-      <div>
-        <div className="h-9 border-b border-line" />
-        <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-12 md:grid-cols-3">
-          {Array.from({ length: 6 }, (_, i) => (
-            <div key={i}>
-              <div className="aspect-square animate-pulse bg-graphite" />
-              <div className="mx-auto mt-4 h-3 w-2/3 animate-pulse bg-graphite" />
-              <div className="mx-auto mt-2 h-3 w-1/3 animate-pulse bg-graphite" />
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
   );
 }

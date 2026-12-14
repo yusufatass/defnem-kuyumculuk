@@ -1,4 +1,4 @@
-import type { Category, Product, SiteSettings } from "./types";
+import type { Category, Collection, Product, SiteSettings } from "./types";
 
 /** Supabase bağlanana kadar arayüzü beslemek için örnek veri. */
 
@@ -39,6 +39,21 @@ export const demoProducts: Product[] = [
     product_stones: [{ id: "s4", stone_type: "Zümrüt", count: 1, carat: 0.55, color: null, clarity: null, shape: "Oval" }, { id: "s5", stone_type: "Pırlanta", count: 18, carat: 0.18, color: "G", clarity: "VS2", shape: "Yuvarlak" }] },
   { ...base, id: "8", category_id: "alyans", name: "Düz Klasik Alyans", slug: "duz-klasik-alyans", sku: "DF-AL-001", metal: "altin", ayar: 14, color: "sari", gram: 4.0, price: 27800, stock_status: "siparise_ozel" },
 ];
+
+const col = (id: string, name: string, slug: string, description: string, sort_order: number): Collection => ({
+  id, name, slug, description, sort_order, cover_url: null, is_active: true,
+});
+
+export const demoCollections: Collection[] = [
+  col("c1", "Tektaş Seçkisi", "tektas-seckisi", "Hayatınızın en özel sorusu için zamansız tektaş modelleri.", 1),
+  col("c2", "Günlük Zarafet", "gunluk-zarafet", "Her gün takabileceğiniz ince ve zarif parçalar.", 2),
+];
+
+/** Koleksiyon id → ürün id'leri */
+export const demoCollectionProducts: Record<string, string[]> = {
+  c1: ["1", "3"],
+  c2: ["2", "5", "6"],
+};
 
 export const demoSettings: SiteSettings = {
   whatsapp: "905000000000",

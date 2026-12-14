@@ -49,6 +49,7 @@ Arayüz metinleri Türkçe.
 - [x] Admin: giriş, ürün ekleme/düzenleme/silme + görseller + taşlar, site ayarları
 - [x] Kategori sayfası (`/kategori/[slug]`): filtre (ayar, renk, fiyat) ve sıralama
 - [x] Ürün detay sayfası (`/urun/[slug]`): galeri, taş tablosu, WhatsApp'tan sor
-- [ ] Admin: kategori, koleksiyon ve banner yönetimi
+- [x] Admin: kategori, koleksiyon ve banner yönetimi
+- [x] Vitrin: anasayfa hero'su bannerlardan, `/koleksiyonlar` ve `/koleksiyonlar/[slug]` sayfaları, anasayfada koleksiyon şeridi
 - [ ] Rehber/blog sayfaları, SEO (sitemap, JSON-LD)
 - [ ] Vercel'e deploy

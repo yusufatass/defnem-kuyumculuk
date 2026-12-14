@@ -27,6 +27,16 @@ export interface Collection {
   is_active: boolean;
 }
 
+export interface Banner {
+  id: string;
+  title: string | null;
+  subtitle: string | null;
+  image_url: string;
+  link_url: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
 export interface ProductImage {
   id: string;
   url: string;
