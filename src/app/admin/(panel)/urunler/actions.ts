@@ -4,6 +4,7 @@ import { updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/admin/auth";
 import { TAGS } from "@/lib/data";
 import { slugify } from "@/lib/slug";
+import { dbError } from "@/lib/admin/db-error";
 import {
   MEDIA_BUCKET,
   storagePathFromUrl,
@@ -130,13 +131,8 @@ export async function toggleProductField(
   return { ok: true };
 }
 
-function friendlyError(error: { code?: string; message: string }) {
-  if (error.code === "23505") {
-    if (error.message.includes("slug")) return "Bu URL (slug) başka bir üründe kullanılıyor.";
-    if (error.message.includes("sku")) return "Bu ürün kodu başka bir üründe kullanılıyor.";
-    return "Bu kayıt zaten mevcut.";
-  }
-  if (error.code === "42501") return "Bu işlem için yetkiniz yok.";
-  console.error("[admin]", error);
-  return "Kaydedilemedi: " + error.message;
-}
+const friendlyError = (error: { code?: string; message: string }) =>
+  dbError(error, {
+    slug: "Bu URL (slug) başka bir üründe kullanılıyor.",
+    sku: "Bu ürün kodu başka bir üründe kullanılıyor.",
+  });

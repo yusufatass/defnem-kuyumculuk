@@ -1,14 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Gem } from "lucide-react";
-import { discountPercent, formatTL, metalSummary } from "@/lib/format";
+import { discountPercent, metalSummary, sortImages } from "@/lib/format";
+import { Price } from "./price";
 import type { Product } from "@/lib/types";
 
 export function ProductCard({ product }: { product: Product }) {
-  const images = [...(product.product_images ?? [])].sort(
-    (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order,
-  );
-  const [cover, hover] = images;
+  const [cover, hover] = sortImages(product.product_images);
   const discount = discountPercent(product);
 
   return (
@@ -54,19 +52,6 @@ export function ProductCard({ product }: { product: Product }) {
         <Price product={product} />
       </div>
     </Link>
-  );
-}
-
-function Price({ product }: { product: Product }) {
-  if (!product.show_price || product.price == null) {
-    return <p className="text-xs uppercase tracking-[0.18em] text-gold">Fiyat için sorunuz</p>;
-  }
-  const onSale = product.sale_price != null && product.sale_price < product.price;
-  return (
-    <p className="flex items-baseline justify-center gap-2 text-sm">
-      {onSale && <span className="text-mist line-through">{formatTL(product.price)}</span>}
-      <span className="font-semibold text-gold">{formatTL(onSale ? product.sale_price! : product.price)}</span>
-    </p>
   );
 }
 

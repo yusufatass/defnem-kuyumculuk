@@ -13,6 +13,8 @@ export const TAGS = {
   categories: "categories",
   products: "products",
   settings: "settings",
+  collections: "collections",
+  banners: "banners",
 } as const;
 
 export async function getCategoryTree(): Promise<CategoryWithChildren[]> {
@@ -51,6 +53,89 @@ export async function getFeaturedProducts(limit = 8): Promise<Product[]> {
     .limit(limit);
   if (error) console.error("[getFeaturedProducts]", error.message);
   return data ?? [];
+}
+
+export async function getProductBySlug(slug: string): Promise<Product | null> {
+  "use cache";
+  cacheTag(TAGS.products);
+  cacheLife("hours");
+
+  if (!isSupabaseConfigured) return demoProducts.find((p) => p.slug === slug) ?? null;
+
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select("*, product_images(*), product_stones(*)")
+    .eq("slug", slug)
+    .maybeSingle();
+  if (error) console.error("[getProductBySlug]", error.message);
+  return data ?? null;
+}
+
+/** Aynı kategoriden, verilen ürün hariç en yeni ürünler */
+export async function getRelatedProducts(
+  categoryId: string | null,
+  excludeId: string,
+  limit = 4,
+): Promise<Product[]> {
+  "use cache";
+  cacheTag(TAGS.products);
+  cacheLife("hours");
+
+  if (!categoryId) return [];
+
+  if (!isSupabaseConfigured) {
+    return demoProducts
+      .filter((p) => p.category_id === categoryId && p.id !== excludeId)
+      .slice(0, limit);
+  }
+
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select("*, product_images(*)")
+    .eq("category_id", categoryId)
+    .neq("id", excludeId)
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) console.error("[getRelatedProducts]", error.message);
+  return data ?? [];
+}
+
+/** Verilen kategorilerdeki tüm aktif ürünler. Filtre ve sıralama sayfada bellekte yapılır. */
+export async function getCategoryProducts(categoryIds: string[]): Promise<Product[]> {
+  "use cache";
+  cacheTag(TAGS.products);
+  cacheLife("hours");
+
+  if (categoryIds.length === 0) return [];
+
+  if (!isSupabaseConfigured) {
+    return demoProducts.filter((p) => p.category_id && categoryIds.includes(p.category_id));
+  }
+
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select("*, product_images(*)")
+    .in("category_id", categoryIds)
+    .order("created_at", { ascending: false });
+  if (error) console.error("[getCategoryProducts]", error.message);
+  return data ?? [];
+}
+
+/** Build sırasında önceden üretilecek ürün sayfaları */
+export async function getProductSlugs(limit = 50): Promise<string[]> {
+  "use cache";
+  cacheTag(TAGS.products);
+  cacheLife("hours");
+
+  if (!isSupabaseConfigured) return demoProducts.map((p) => p.slug);
+
+  const { data, error } = await createPublicClient()
+    .from("products")
+    .select("slug")
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) console.error("[getProductSlugs]", error.message);
+  return (data ?? []).map((r: { slug: string }) => r.slug);
 }
 
 export async function getSettings(): Promise<SiteSettings> {

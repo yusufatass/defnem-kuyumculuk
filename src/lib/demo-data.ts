@@ -15,6 +15,7 @@ export const demoCategories: Category[] = [
   cat("alyans", "Alyans", "alyans", null, 3),
   cat("erkek", "Erkek", "erkek", null, 4),
   cat("cocuk", "Çocuk & Bebek", "cocuk-bebek", null, 5),
+  cat("tesbih", "Tesbih", "tesbih", null, 6),
   ...sub.map((n, i) => cat(`altin-${slugs[i]}`, n, `altin-${slugs[i]}`, "altin", i + 1)),
   ...sub.map((n, i) => cat(`pirlanta-${slugs[i]}`, n, `pirlanta-${slugs[i]}`, "pirlanta", i + 1)),
 ];
@@ -26,14 +27,17 @@ const base = {
 };
 
 export const demoProducts: Product[] = [
-  { ...base, id: "1", name: "0,30 Karat Tektaş Pırlanta Yüzük", slug: "030-karat-tektas-pirlanta-yuzuk", sku: "DF-PY-001", metal: "altin", ayar: 14, color: "beyaz", gram: 1.5, price: 31490, sale_price: 28990 },
-  { ...base, id: "2", name: "Sarı Altın Halat Zincir Kolye", slug: "sari-altin-halat-zincir-kolye", sku: "DF-AK-014", metal: "altin", ayar: 14, color: "sari", gram: 3.2, price: 19630, is_new: true },
-  { ...base, id: "3", name: "Baget Pırlanta Tamtur Yüzük", slug: "baget-pirlanta-tamtur-yuzuk", sku: "DF-PY-022", metal: "altin", ayar: 18, color: "beyaz", gram: 2.4, price: 64200, show_price: false },
-  { ...base, id: "4", name: "22 Ayar Burma Bilezik", slug: "22-ayar-burma-bilezik", sku: "DF-AB-003", metal: "altin", ayar: 22, color: "sari", gram: 10.0, price: 68900 },
-  { ...base, id: "5", name: "Damla Pırlanta Küpe", slug: "damla-pirlanta-kupe", sku: "DF-PK-007", metal: "altin", ayar: 14, color: "rose", gram: 1.9, price: 42990, sale_price: 38690, is_new: true },
-  { ...base, id: "6", name: "Rose Altın Sonsuzluk Bileklik", slug: "rose-altin-sonsuzluk-bileklik", sku: "DF-ABK-011", metal: "altin", ayar: 14, color: "rose", gram: 2.1, price: 16450 },
-  { ...base, id: "7", name: "Zümrüt Pırlanta Kolye", slug: "zumrut-pirlanta-kolye", sku: "DF-PKL-004", metal: "altin", ayar: 18, color: "sari", gram: 2.8, price: 95790 },
-  { ...base, id: "8", name: "Düz Klasik Alyans", slug: "duz-klasik-alyans", sku: "DF-AL-001", metal: "altin", ayar: 14, color: "sari", gram: 4.0, price: 27800, stock_status: "siparise_ozel" },
+  { ...base, id: "1", category_id: "pirlanta-yuzuk", name: "0,30 Karat Tektaş Pırlanta Yüzük", slug: "030-karat-tektas-pirlanta-yuzuk", sku: "DF-PY-001", metal: "altin", ayar: 14, color: "beyaz", gram: 1.5, price: 31490, sale_price: 28990, sizes: ["11", "12", "13", "14", "15"],
+    product_stones: [{ id: "s1", stone_type: "Pırlanta", count: 1, carat: 0.3, color: "G", clarity: "VS1", shape: "Yuvarlak" }] },
+  { ...base, id: "2", category_id: "altin-kolye", name: "Sarı Altın Halat Zincir Kolye", slug: "sari-altin-halat-zincir-kolye", sku: "DF-AK-014", metal: "altin", ayar: 14, color: "sari", gram: 3.2, price: 19630, is_new: true },
+  { ...base, id: "3", category_id: "pirlanta-yuzuk", name: "Baget Pırlanta Tamtur Yüzük", slug: "baget-pirlanta-tamtur-yuzuk", sku: "DF-PY-022", metal: "altin", ayar: 18, color: "beyaz", gram: 2.4, price: 64200, show_price: false,
+    product_stones: [{ id: "s2", stone_type: "Pırlanta", count: 14, carat: 0.42, color: "F", clarity: "VS2", shape: "Baget" }, { id: "s3", stone_type: "Pırlanta", count: 2, carat: 0.06, color: "G", clarity: "SI1", shape: "Yuvarlak" }] },
+  { ...base, id: "4", category_id: "altin-bilezik", name: "22 Ayar Burma Bilezik", slug: "22-ayar-burma-bilezik", sku: "DF-AB-003", metal: "altin", ayar: 22, color: "sari", gram: 10.0, price: 68900 },
+  { ...base, id: "5", category_id: "pirlanta-kupe", name: "Damla Pırlanta Küpe", slug: "damla-pirlanta-kupe", sku: "DF-PK-007", metal: "altin", ayar: 14, color: "rose", gram: 1.9, price: 42990, sale_price: 38690, is_new: true },
+  { ...base, id: "6", category_id: "altin-bileklik", name: "Rose Altın Sonsuzluk Bileklik", slug: "rose-altin-sonsuzluk-bileklik", sku: "DF-ABK-011", metal: "altin", ayar: 14, color: "rose", gram: 2.1, price: 16450 },
+  { ...base, id: "7", category_id: "pirlanta-kolye", name: "Zümrüt Pırlanta Kolye", slug: "zumrut-pirlanta-kolye", sku: "DF-PKL-004", metal: "altin", ayar: 18, color: "sari", gram: 2.8, price: 95790,
+    product_stones: [{ id: "s4", stone_type: "Zümrüt", count: 1, carat: 0.55, color: null, clarity: null, shape: "Oval" }, { id: "s5", stone_type: "Pırlanta", count: 18, carat: 0.18, color: "G", clarity: "VS2", shape: "Yuvarlak" }] },
+  { ...base, id: "8", category_id: "alyans", name: "Düz Klasik Alyans", slug: "duz-klasik-alyans", sku: "DF-AL-001", metal: "altin", ayar: 14, color: "sari", gram: 4.0, price: 27800, stock_status: "siparise_ozel" },
 ];
 
 export const demoSettings: SiteSettings = {

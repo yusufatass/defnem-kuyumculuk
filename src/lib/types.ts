@@ -17,6 +17,16 @@ export interface CategoryWithChildren extends Category {
   children: Category[];
 }
 
+export interface Collection {
+  id: string;
+  name: string;
+  slug: string;
+  description: string | null;
+  cover_url: string | null;
+  sort_order: number;
+  is_active: boolean;
+}
+
 export interface ProductImage {
   id: string;
   url: string;
@@ -54,6 +64,7 @@ export interface Product {
   is_new: boolean;
   is_featured: boolean;
   is_active: boolean;
+  created_at?: string;
   product_images?: ProductImage[];
   product_stones?: ProductStone[];
 }

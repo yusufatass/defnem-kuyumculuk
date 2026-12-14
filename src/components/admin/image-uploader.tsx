@@ -14,6 +14,8 @@ interface Props {
   images: UploadedImage[];
   onChange: (images: UploadedImage[]) => void;
   folder: string; // örn. products/<uuid>
+  /** En fazla görsel sayısı. 1 ise tek görsel modu: kapak/sıralama gizlenir. */
+  max?: number;
 }
 
 const MAX_SIDE = 1800;
@@ -33,7 +35,8 @@ async function compress(file: File): Promise<Blob> {
   );
 }
 
-export function ImageUploader({ images, onChange, folder }: Props) {
+export function ImageUploader({ images, onChange, folder, max = Infinity }: Props) {
+  const single = max === 1;
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(0);
   const [error, setError] = useState<string | null>(null);
@@ -41,7 +44,8 @@ export function ImageUploader({ images, onChange, folder }: Props) {
 
   async function upload(files: FileList | File[]) {
     setError(null);
-    const list = Array.from(files).filter((f) => f.type.startsWith("image/"));
+    const list = Array.from(files).filter((f) => f.type.startsWith("image/")).slice(0, Math.max(0, max - images.length - uploading));
+    if (list.length === 0) return;
     const tooBig = list.find((f) => f.size > MAX_FILE_MB * 1024 * 1024);
     if (tooBig) return setError(`"${tooBig.name}" ${MAX_FILE_MB} MB'tan büyük.`);
 
@@ -86,13 +90,13 @@ export function ImageUploader({ images, onChange, folder }: Props) {
           <div key={img.url} className="group relative aspect-square overflow-hidden border border-line bg-graphite">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={img.url} alt="" className="h-full w-full object-cover" />
-            {i === 0 && (
+            {i === 0 && !single && (
               <span className="absolute left-2 top-2 bg-gold px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-ink">
                 Kapak
               </span>
             )}
             <div className="absolute inset-x-0 bottom-0 flex items-center justify-between bg-ink/85 px-1.5 py-1 opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
-              <div className="flex">
+              <div className={`flex ${single ? "invisible" : ""}`}>
                 <IconBtn label="Sola taşı" onClick={() => move(i, i - 1)} disabled={i === 0}><ChevronLeft className="h-4 w-4" /></IconBtn>
                 <IconBtn label="Sağa taşı" onClick={() => move(i, i + 1)} disabled={i === images.length - 1}><ChevronRight className="h-4 w-4" /></IconBtn>
                 {i !== 0 && <IconBtn label="Kapak yap" onClick={() => move(i, 0)}><Star className="h-4 w-4" /></IconBtn>}
@@ -110,6 +114,7 @@ export function ImageUploader({ images, onChange, folder }: Props) {
           </div>
         ))}
 
+        {uploading + images.length < max && (
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
@@ -124,18 +129,21 @@ export function ImageUploader({ images, onChange, folder }: Props) {
           Görsel ekle
           <span className="text-[10px] text-mist/70">veya sürükle bırak</span>
         </button>
+        )}
       </div>
 
       <input
         ref={inputRef}
         type="file"
         accept="image/*"
-        multiple
+        multiple={!single}
         hidden
         onChange={(e) => { if (e.target.files) upload(e.target.files); e.target.value = ""; }}
       />
       {error && <p className="mt-3 text-sm text-red-400">{error}</p>}
-      <p className="mt-3 text-xs text-mist">İlk görsel kapak olarak kullanılır. Görseller otomatik küçültülüp WebP&apos;ye çevrilir.</p>
+      <p className="mt-3 text-xs text-mist">
+        {!single && "İlk görsel kapak olarak kullanılır. "}Görseller otomatik küçültülüp WebP&apos;ye çevrilir.
+      </p>
     </div>
   );
 }

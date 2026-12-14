@@ -3,13 +3,15 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, Gem, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
+import { ExternalLink, FolderTree, Gem, Layers, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
 import { LaurelMark } from "@/components/ui/logo";
 import { signOut } from "@/app/admin/auth-actions";
 
 const links = [
   { href: "/admin", label: "Genel Bakış", icon: LayoutDashboard, exact: true },
   { href: "/admin/urunler", label: "Ürünler", icon: Gem },
+  { href: "/admin/kategoriler", label: "Kategoriler", icon: FolderTree },
+  { href: "/admin/koleksiyonlar", label: "Koleksiyonlar", icon: Layers },
   { href: "/admin/ayarlar", label: "Site Ayarları", icon: Settings },
 ];
 

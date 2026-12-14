@@ -1,4 +1,4 @@
-import type { MetalColor, MetalType, Product } from "./types";
+import type { MetalColor, MetalType, Product, ProductImage, StockStatus } from "./types";
 
 const tl = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -39,4 +39,20 @@ export function whatsappLink(phone: string | null, product?: Pick<Product, "name
     ? `Merhaba, ${product.name}${product.sku ? ` (Kod: ${product.sku})` : ""} hakkında bilgi almak istiyorum.`
     : "Merhaba, bilgi almak istiyorum.";
   return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+}
+
+export const metalLabel = (m: MetalType) => metalLabels[m];
+export const colorLabel = (c: MetalColor) => colorLabels[c];
+
+export const stockLabels: Record<StockStatus, string> = {
+  stokta: "Stokta",
+  siparise_ozel: "Siparişe Özel",
+  tukendi: "Tükendi",
+};
+
+/** Kapak görseli önce, sonra sort_order sırası */
+export function sortImages(images: ProductImage[] | undefined) {
+  return [...(images ?? [])].sort(
+    (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order,
+  );
 }
