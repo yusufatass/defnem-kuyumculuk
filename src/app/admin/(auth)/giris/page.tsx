@@ -11,7 +11,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <div className="mb-10 flex flex-col items-center text-center">
           <LaurelMark className="h-12 w-12 text-gold" />
-          <p className="mt-4 font-serif text-3xl tracking-[0.18em]">DEFNEM</p>
+          <p className="mt-4 font-serif text-3xl tracking-[0.18em]">DEFNE</p>
           <p className="eyebrow mt-2">Yönetim Paneli</p>
         </div>
         <Suspense>

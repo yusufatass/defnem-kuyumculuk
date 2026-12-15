@@ -4,7 +4,7 @@ import { requireAdmin } from "@/lib/admin/auth";
 import { AdminSidebar } from "@/components/admin/sidebar";
 
 export const metadata: Metadata = {
-  title: { default: "Panel", template: "%s · Defnem Panel" },
+  title: { default: "Panel", template: "%s · Defne Panel" },
   robots: { index: false },
 };
 

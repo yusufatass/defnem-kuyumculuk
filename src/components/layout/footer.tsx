@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Clock, Mail, MapPin, Phone } from "lucide-react";
+import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { LaurelMark } from "@/components/ui/logo";
 import type { CategoryWithChildren, SiteSettings } from "@/lib/types";
 import { getCurrentYear } from "@/lib/data";
@@ -33,7 +34,7 @@ export async function Footer({ categories, settings }: Props) {
         <div className="lg:col-span-4">
           <div className="flex items-center gap-3">
             <LaurelMark className="h-9 w-9 text-gold" />
-            <span className="font-serif text-3xl tracking-[0.18em]">DEFNEM</span>
+            <span className="font-serif text-3xl tracking-[0.18em]">DEFNE</span>
           </div>
           <p className="mt-5 max-w-xs text-sm leading-relaxed text-mist">
             Ustalıkla işlenen altın ve pırlantayı, size özel anlara dönüştürüyoruz.
@@ -46,11 +47,7 @@ export async function Footer({ categories, settings }: Props) {
               className="mt-6 inline-flex h-10 w-10 items-center justify-center border border-line text-mist transition hover:border-gold hover:text-gold"
               aria-label="Instagram"
             >
-              <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden>
-                <rect x="3" y="3" width="18" height="18" rx="5" />
-                <circle cx="12" cy="12" r="4" />
-                <circle cx="17.5" cy="6.5" r="0.8" fill="currentColor" />
-              </svg>
+              <InstagramIcon />
             </a>
           )}
         </div>
@@ -85,7 +82,7 @@ export async function Footer({ categories, settings }: Props) {
 
       <div className="border-t border-line">
         <div className="container-luxe flex flex-col gap-4 py-6 text-xs text-mist md:flex-row md:items-center md:justify-between">
-          <p>© {year} Defnem Kuyumculuk. Tüm hakları saklıdır.</p>
+          <p>© {year} Defne Kuyumculuk. Tüm hakları saklıdır.</p>
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {help.map((l) => (
               <li key={l.href}><Link href={l.href} className="hover:text-gold">{l.label}</Link></li>

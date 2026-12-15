@@ -8,11 +8,11 @@ import type { SiteSettings } from "@/lib/types";
 const fields: { name: keyof SiteSettings; label: string; placeholder: string; hint?: string; wide?: boolean }[] = [
   { name: "whatsapp", label: "WhatsApp Numarası", placeholder: "0532 000 00 00", hint: "Otomatik 90532… formatına çevrilir" },
   { name: "phone", label: "Telefon (görünen)", placeholder: "0 (212) 000 00 00" },
-  { name: "email", label: "E-posta", placeholder: "info@defnemkuyumculuk.com" },
+  { name: "email", label: "E-posta", placeholder: "info@defnekuyumculuk.com" },
   { name: "working_hours", label: "Çalışma Saatleri", placeholder: "Pzt – Cmt · 10:00 – 20:00" },
   { name: "address", label: "Adres", placeholder: "Mahalle, sokak, no, ilçe / il", wide: true },
   { name: "map_url", label: "Google Maps Linki", placeholder: "https://maps.app.goo.gl/…", wide: true },
-  { name: "instagram_url", label: "Instagram", placeholder: "https://instagram.com/defnemkuyumculuk", wide: true },
+  { name: "instagram_url", label: "Instagram", placeholder: "https://www.instagram.com/dfnkuyumculuk", wide: true },
 ];
 
 export function SettingsForm({ settings }: { settings: Partial<SiteSettings> }) {

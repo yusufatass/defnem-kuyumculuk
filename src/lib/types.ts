@@ -27,6 +27,18 @@ export interface Collection {
   is_active: boolean;
 }
 
+export interface Post {
+  id: string;
+  title: string;
+  slug: string;
+  excerpt: string | null;
+  cover_url: string | null;
+  content: string | null;   // markdown
+  is_published: boolean;
+  published_at: string | null;
+  updated_at?: string;
+}
+
 export interface Banner {
   id: string;
   title: string | null;

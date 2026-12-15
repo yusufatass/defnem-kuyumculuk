@@ -1,4 +1,4 @@
-# Defnem Kuyumculuk
+# Defne Kuyumculuk
 
 Bir kuyumcunun altın ve pırlanta mücevher vitrin sitesi ve satıcı admin paneli. Online satış yok. Ziyaretçi ürünü görüp WhatsApp'tan soruyor ya da mağazaya geliyor. Satın alma ileride eklenebilir.
 
@@ -51,5 +51,5 @@ Arayüz metinleri Türkçe.
 - [x] Ürün detay sayfası (`/urun/[slug]`): galeri, taş tablosu, WhatsApp'tan sor
 - [x] Admin: kategori, koleksiyon ve banner yönetimi
 - [x] Vitrin: anasayfa hero'su bannerlardan, `/koleksiyonlar` ve `/koleksiyonlar/[slug]` sayfaları, anasayfada koleksiyon şeridi
-- [ ] Rehber/blog sayfaları, SEO (sitemap, JSON-LD)
+- [x] Rehber/blog sayfaları, SEO (sitemap, JSON-LD)
 - [ ] Vercel'e deploy

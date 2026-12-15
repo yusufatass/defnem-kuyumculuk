@@ -1,4 +1,4 @@
-import type { Category, Collection, Product, SiteSettings } from "./types";
+import type { Category, Collection, Post, Product, SiteSettings } from "./types";
 
 /** Supabase bağlanana kadar arayüzü beslemek için örnek veri. */
 
@@ -55,12 +55,74 @@ export const demoCollectionProducts: Record<string, string[]> = {
   c2: ["2", "5", "6"],
 };
 
+export const demoPosts: Post[] = [
+  {
+    id: "p1",
+    title: "Pırlanta Seçerken Bilmeniz Gereken 4C",
+    slug: "pirlanta-secerken-4c",
+    excerpt: "Kesim, renk, berraklık ve karat: doğru pırlantayı seçmenin dört temel ölçütü.",
+    cover_url: null,
+    is_published: true,
+    published_at: "2026-11-20T10:00:00.000Z",
+    content: `Bir pırlantanın değerini ve ışıltısını dört ölçüt belirler. Uluslararası literatürde bunlara **4C** denir.
+
+## Kesim (Cut)
+
+Pırlantanın ışığı ne kadar iyi yansıttığını belirler. Aynı karattaki iki taştan iyi kesilmiş olanı belirgin şekilde daha parlak görünür.
+
+## Renk (Color)
+
+Renk skalası **D**'den (renksiz) **Z**'ye (açık sarımsı) kadar uzanır. D–F arası renksiz, G–J arası renksize yakın kabul edilir.
+
+## Berraklık (Clarity)
+
+Taşın içindeki doğal izlerin miktarıdır:
+
+- **IF**: içten kusursuz
+- **VVS1 – VVS2**: çok çok küçük izler
+- **VS1 – VS2**: çok küçük izler
+- **SI1 – SI2**: küçük izler
+
+> Çıplak gözle iz görülmeyen bir taş, günlük kullanımda en iyi fiyat/performansı sunar.
+
+## Karat (Carat)
+
+Ağırlık birimidir: 1 karat 0,2 gramdır. Karat arttıkça fiyat orantılı değil, katlanarak artar.
+
+Size en uygun taşı birlikte seçmek için [pırlanta modellerimize](/kategori/pirlanta) göz atabilir ya da mağazamıza uğrayabilirsiniz.`,
+  },
+  {
+    id: "p2",
+    title: "Altın Ayarları Ne Anlama Gelir?",
+    slug: "altin-ayarlari-ne-anlama-gelir",
+    excerpt: "8, 14, 18 ve 22 ayar arasındaki fark: saflık, renk ve dayanıklılık.",
+    cover_url: null,
+    is_published: true,
+    published_at: "2026-11-05T10:00:00.000Z",
+    content: `Ayar, bir altın alaşımının içinde ne kadar saf altın bulunduğunu gösterir. Saf altın 24 ayardır ve takı için fazla yumuşaktır; bu yüzden başka metallerle karıştırılır.
+
+## Ayarlara göre saflık
+
+1. **22 ayar**: binde 916 saflık. Bilezik ve yatırım amaçlı takılarda tercih edilir.
+2. **18 ayar**: binde 750 saflık. Pırlanta montürlerinde sık kullanılır.
+3. **14 ayar**: binde 585 saflık. Günlük kullanıma dayanıklıdır.
+4. **8 ayar**: binde 333 saflık. En ekonomik seçenektir.
+
+## Hangisini seçmeli?
+
+Her gün takacağınız bir yüzük için **14 ayar** dayanıklılığı ile öne çıkar. Değer saklamak istiyorsanız **22 ayar** daha uygundur.
+
+[22 ayar bilezik modellerimizi](/kategori/altin-bilezik) inceleyebilirsiniz.`,
+  },
+];
+
 export const demoSettings: SiteSettings = {
-  whatsapp: "905000000000",
-  phone: "0 (212) 000 00 00",
-  email: "info@defnemkuyumculuk.com",
-  address: "Örnek Mah. Kuyumcular Sk. No: 1, İstanbul",
-  map_url: null,
-  instagram_url: "https://instagram.com/",
+  whatsapp: "905535340429",
+  phone: "+90 553 534 04 29",
+  email: null,
+  address: "Molla Fenari, Kılıççılar Sok. No: 47, 34130 Fatih/İstanbul",
+  map_url:
+    "https://www.google.com/maps/place/Molla+Fenari,+K%C4%B1l%C4%B1%C3%A7%C3%A7%C4%B1lar+Sok.+No:47,+34130+Fatih%2F%C4%B0stanbul/@41.010847,28.9682321,17z/data=!3m1!4b1!4m6!3m5!1s0x14cab99405be9c5b:0x75fb2b87d8c6a287!8m2!3d41.010847!4d28.970807!16s%2Fg%2F11vyrqf4g2",
+  instagram_url: "https://www.instagram.com/dfnkuyumculuk",
   working_hours: "Pzt – Cmt · 10:00 – 20:00",
 };

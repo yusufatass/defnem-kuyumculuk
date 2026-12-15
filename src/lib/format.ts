@@ -56,3 +56,11 @@ export function sortImages(images: ProductImage[] | undefined) {
     (a, b) => Number(b.is_cover) - Number(a.is_cover) || a.sort_order - b.sort_order,
   );
 }
+
+const dateLong = new Intl.DateTimeFormat("tr-TR", { day: "numeric", month: "long", year: "numeric" });
+
+/** "20 Kasım 2026" */
+export const formatDate = (iso: string) => dateLong.format(new Date(iso));
+
+/** Dakika cinsinden okuma süresi (dakikada ~200 kelime), en az 1 */
+export const readingMinutes = (text: string) => Math.max(1, Math.round(text.split(/\s+/).filter(Boolean).length / 200));

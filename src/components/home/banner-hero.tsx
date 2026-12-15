@@ -63,7 +63,7 @@ export function BannerHero({ banners }: { banners: Banner[] }) {
         touchX.current = null;
       }}
     >
-      <h1 className="sr-only">Defnem Kuyumculuk · Altın ve Pırlanta Mücevher</h1>
+      <h1 className="sr-only">Defne Kuyumculuk · Altın ve Pırlanta Mücevher</h1>
       {banners.map((b, i) => (
         <Slide key={b.id} banner={b} index={i} count={count} active={i === active} />
       ))}

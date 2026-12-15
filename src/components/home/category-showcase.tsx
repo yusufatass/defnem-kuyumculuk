@@ -2,6 +2,22 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CategoryWithChildren } from "@/lib/types";
 
+/**
+ * Küçük kutuların satırlara dağılımı: 3'lü satırlar; son satırda tek kutu kalacaksa
+ * son iki satır 2+2 olur, böylece hiçbir satırda boşluk kalmaz. 4 → [2,2], 5 → [3,2], 7 → [3,2,2]
+ */
+export function rowSizes(n: number): number[] {
+  if (n <= 3) return n > 0 ? [n] : [];
+  const rows: number[] = Array(Math.floor(n / 3)).fill(3);
+  if (n % 3 === 2) rows.push(2);
+  if (n % 3 === 1) rows.splice(-1, 1, 2, 2);
+  return rows;
+}
+
+// Geniş ekranda 6 sütunlu ızgara: satırdaki kutu sayısına göre genişlik
+const LG_SPAN: Record<number, string> = { 1: "lg:col-span-6", 2: "lg:col-span-3", 3: "lg:col-span-2" };
+const LG_WIDTH: Record<number, string> = { 1: "100vw", 2: "50vw", 3: "33vw" };
+
 /** İlk iki ana kategori büyük, diğerleri küçük kutucuk. */
 export function CategoryShowcase({ categories }: { categories: CategoryWithChildren[] }) {
   const [first, second, ...rest] = categories;
@@ -17,30 +33,52 @@ export function CategoryShowcase({ categories }: { categories: CategoryWithChild
       </div>
 
       {rest.length > 0 && (
-        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((c) => (
-            <Tile key={c.id} category={c} />
-          ))}
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-6">
+          {rowSizes(rest.length).flatMap((size, row, rows) => {
+            const start = rows.slice(0, row).reduce((a, b) => a + b, 0);
+            return rest.slice(start, start + size).map((c, i) => {
+              // Tablette 2 sütun: tek sayıda kutu varsa sonuncusu tam genişlik
+              const lastOdd = rest.length % 2 === 1 && start + i === rest.length - 1;
+              return (
+                <Tile
+                  key={c.id}
+                  category={c}
+                  className={`${LG_SPAN[size]} ${lastOdd ? "sm:col-span-2" : ""}`}
+                  sizes={`(max-width: 640px) 100vw, (max-width: 1024px) ${lastOdd ? "100vw" : "50vw"}, ${LG_WIDTH[size]}`}
+                />
+              );
+            });
+          })}
         </div>
       )}
     </section>
   );
 }
 
-function Tile({ category, large }: { category: CategoryWithChildren; large?: boolean }) {
+function Tile({
+  category,
+  large,
+  className = "",
+  sizes,
+}: {
+  category: CategoryWithChildren;
+  large?: boolean;
+  className?: string;
+  sizes?: string;
+}) {
   return (
     <Link
       href={`/kategori/${category.slug}`}
       className={`group relative flex items-end overflow-hidden bg-gradient-to-br from-graphite via-coal to-ink ring-1 ring-line transition hover:ring-gold/50 ${
-        large ? "aspect-[4/3] md:aspect-[5/4]" : "aspect-[16/9]"
-      }`}
+        large ? "aspect-[4/3] md:aspect-[5/4]" : "h-52 lg:h-60"
+      } ${className}`}
     >
       {category.image_url && (
         <Image
           src={category.image_url}
           alt={category.name}
           fill
-          sizes={large ? "50vw" : "33vw"}
+          sizes={sizes ?? (large ? "(max-width: 768px) 100vw, 50vw" : "33vw")}
           className="object-cover opacity-70 transition duration-700 group-hover:scale-105 group-hover:opacity-90"
         />
       )}

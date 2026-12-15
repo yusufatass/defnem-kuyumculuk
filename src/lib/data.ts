@@ -1,7 +1,14 @@
 import { cacheLife, cacheTag } from "next/cache";
 import { createPublicClient, isSupabaseConfigured } from "./supabase/public";
-import { demoCategories, demoCollectionProducts, demoCollections, demoProducts, demoSettings } from "./demo-data";
-import type { Banner, Category, CategoryWithChildren, Collection, Product, SiteSettings } from "./types";
+import {
+  demoCategories,
+  demoCollectionProducts,
+  demoCollections,
+  demoPosts,
+  demoProducts,
+  demoSettings,
+} from "./demo-data";
+import type { Banner, Category, CategoryWithChildren, Collection, Post, Product, SiteSettings } from "./types";
 
 /**
  * Vitrin için tüm veri okumaları. Sonuçlar önbelleklenir; admin panelinde bir değişiklik
@@ -15,6 +22,7 @@ export const TAGS = {
   settings: "settings",
   collections: "collections",
   banners: "banners",
+  posts: "posts",
 } as const;
 
 export async function getCategoryTree(): Promise<CategoryWithChildren[]> {
@@ -227,6 +235,91 @@ export async function getCollectionSlugs(): Promise<string[]> {
   const { data, error } = await createPublicClient().from("collections").select("slug");
   if (error) console.error("[getCollectionSlugs]", error.message);
   return (data ?? []).map((r: { slug: string }) => r.slug);
+}
+
+/** Liste için yayındaki yazılar (içerik hariç), en yeni önce */
+export type PostSummary = Omit<Post, "content">;
+
+export async function getPosts(): Promise<PostSummary[]> {
+  "use cache";
+  cacheTag(TAGS.posts);
+  cacheLife("hours");
+
+  if (!isSupabaseConfigured) {
+    return demoPosts.map((p) => ({
+      id: p.id, title: p.title, slug: p.slug, excerpt: p.excerpt,
+      cover_url: p.cover_url, is_published: p.is_published, published_at: p.published_at,
+    }));
+  }
+
+  const { data, error } = await createPublicClient()
+    .from("posts")
+    .select("id, title, slug, excerpt, cover_url, is_published, published_at, updated_at")
+    .order("published_at", { ascending: false });
+  if (error) console.error("[getPosts]", error.message);
+  return data ?? [];
+}
+
+export async function getPostBySlug(slug: string): Promise<Post | null> {
+  "use cache";
+  cacheTag(TAGS.posts);
+  cacheLife("hours");
+
+  if (!isSupabaseConfigured) return demoPosts.find((p) => p.slug === slug) ?? null;
+
+  const { data, error } = await createPublicClient().from("posts").select("*").eq("slug", slug).maybeSingle();
+  if (error) console.error("[getPostBySlug]", error.message);
+  return data ?? null;
+}
+
+export async function getPostSlugs(): Promise<string[]> {
+  "use cache";
+  cacheTag(TAGS.posts);
+  cacheLife("hours");
+
+  if (!isSupabaseConfigured) return demoPosts.map((p) => p.slug);
+
+  const { data, error } = await createPublicClient().from("posts").select("slug");
+  if (error) console.error("[getPostSlugs]", error.message);
+  return (data ?? []).map((r: { slug: string }) => r.slug);
+}
+
+export interface SitemapData {
+  categories: { slug: string; updated_at?: string }[];
+  products: { slug: string; updated_at?: string }[];
+  collections: { slug: string; updated_at?: string }[];
+  posts: { slug: string; updated_at?: string }[];
+}
+
+/** Sitemap için yayındaki tüm sayfaların slug'ları ve son güncellenme tarihleri */
+export async function getSitemapData(): Promise<SitemapData> {
+  "use cache";
+  cacheTag(TAGS.categories, TAGS.products, TAGS.collections, TAGS.posts);
+  cacheLife("hours");
+
+  if (!isSupabaseConfigured) {
+    return {
+      categories: demoCategories.map((c) => ({ slug: c.slug })),
+      products: demoProducts.map((p) => ({ slug: p.slug })),
+      collections: demoCollections.map((c) => ({ slug: c.slug })),
+      posts: demoPosts.map((p) => ({ slug: p.slug, updated_at: p.published_at ?? undefined })),
+    };
+  }
+
+  const db = createPublicClient();
+  const [categories, products, collections, posts] = await Promise.all(
+    (["categories", "products", "collections", "posts"] as const).map(async (table) => {
+      const { data, error } = await db.from(table).select("slug, updated_at");
+      if (error) console.error(`[getSitemapData:${table}]`, error.message);
+      return (data ?? []) as { slug: string; updated_at?: string }[];
+    }),
+  );
+
+  // Yayında olmayan üst kategorinin alt kategorileri sitede açılmaz; sitemap'e de girmesin
+  const tree = await getCategoryTree();
+  const visible = new Set(tree.flatMap((r) => [r.slug, ...r.children.map((c) => c.slug)]));
+
+  return { categories: categories.filter((c) => visible.has(c.slug)), products, collections, posts };
 }
 
 export async function getSettings(): Promise<SiteSettings> {

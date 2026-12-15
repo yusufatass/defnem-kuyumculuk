@@ -6,6 +6,9 @@ import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
 import { ProductResults, ProductResultsSkeleton } from "@/components/catalog/product-results";
 import { getCollectionBySlug, getCollectionProducts, getCollectionSlugs } from "@/lib/data";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbLd } from "@/lib/structured-data";
+import { OG_DEFAULTS } from "@/lib/site";
 
 /** Cache Components en az bir parametre ister; hiç koleksiyon yoksa 404'e düşen bir yer tutucu döner. */
 export async function generateStaticParams() {
@@ -17,9 +20,19 @@ export async function generateMetadata({ params }: PageProps<"/koleksiyonlar/[sl
   const { slug } = await params;
   const collection = await getCollectionBySlug(slug);
   if (!collection) return { title: "Koleksiyon bulunamadı" };
+  const description = collection.description ?? `${collection.name} koleksiyonu · Defne Kuyumculuk`;
+  const path = `/koleksiyonlar/${collection.slug}`;
   return {
     title: collection.name,
-    description: collection.description ?? `${collection.name} koleksiyonu · Defnem Kuyumculuk`,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      ...OG_DEFAULTS,
+      title: collection.name,
+      description,
+      url: path,
+      ...(collection.cover_url && { images: [collection.cover_url] }),
+    },
   };
 }
 
@@ -30,6 +43,13 @@ export default async function CollectionPage({ params, searchParams }: PageProps
 
   return (
     <>
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Anasayfa", path: "/" },
+          { name: "Koleksiyonlar", path: "/koleksiyonlar" },
+          { name: collection.name, path: `/koleksiyonlar/${collection.slug}` },
+        ])}
+      />
       <section className="relative isolate overflow-hidden border-b border-line">
         {collection.cover_url && (
           <>

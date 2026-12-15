@@ -20,10 +20,10 @@ export function LaurelMark({ className = "h-7 w-7" }: { className?: string }) {
 
 export function Logo() {
   return (
-    <Link href="/" className="group flex items-center gap-3" aria-label="Defnem Kuyumculuk anasayfa">
+    <Link href="/" className="group flex items-center gap-3" aria-label="Defne Kuyumculuk anasayfa">
       <LaurelMark className="h-8 w-8 text-gold transition group-hover:text-gold-light" />
       <span className="flex flex-col leading-none">
-        <span className="font-serif text-2xl font-medium tracking-[0.18em] text-ivory">DEFNEM</span>
+        <span className="font-serif text-2xl font-medium tracking-[0.18em] text-ivory">DEFNE</span>
         <span className="mt-1 text-[9px] font-medium uppercase tracking-[0.45em] text-gold">Kuyumculuk</span>
       </span>
     </Link>

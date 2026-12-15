@@ -19,7 +19,7 @@ interface Props {
 }
 
 const MAX_SIDE = 1800;
-const MAX_FILE_MB = 15;
+export const MAX_FILE_MB = 15;
 
 /** Telefondan çekilen büyük fotoğrafları yüklemeden önce küçültüp WebP'ye çevirir. */
 async function compress(file: File): Promise<Blob> {
@@ -33,6 +33,18 @@ async function compress(file: File): Promise<Blob> {
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Görsel işlenemedi"))), "image/webp", 0.86),
   );
+}
+
+/** Görseli küçültüp WebP olarak media bucket'ına yükler, herkese açık adresini döndürür. */
+export async function uploadImage(file: File, folder: string): Promise<string> {
+  const blob = await compress(file);
+  const path = `${folder}/${crypto.randomUUID()}.webp`;
+  const supabase = createClient();
+  const { error } = await supabase.storage
+    .from(MEDIA_BUCKET)
+    .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
+  if (error) throw error;
+  return supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
 export function ImageUploader({ images, onChange, folder, max = Infinity }: Props) {
@@ -49,20 +61,12 @@ export function ImageUploader({ images, onChange, folder, max = Infinity }: Prop
     const tooBig = list.find((f) => f.size > MAX_FILE_MB * 1024 * 1024);
     if (tooBig) return setError(`"${tooBig.name}" ${MAX_FILE_MB} MB'tan büyük.`);
 
-    const supabase = createClient();
     setUploading(list.length);
 
     const results = await Promise.all(
       list.map(async (file) => {
         try {
-          const blob = await compress(file);
-          const path = `${folder}/${crypto.randomUUID()}.webp`;
-          const { error } = await supabase.storage
-            .from(MEDIA_BUCKET)
-            .upload(path, blob, { contentType: "image/webp", cacheControl: "31536000" });
-          if (error) throw error;
-          const { data } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path);
-          return { url: data.publicUrl, alt: "" };
+          return { url: await uploadImage(file, folder), alt: "" };
         } catch (e) {
           setError(`Yüklenemedi: ${(e as Error).message}`);
           return null;

@@ -6,7 +6,8 @@ import { getCollections } from "@/lib/data";
 
 export const metadata: Metadata = {
   title: "Koleksiyonlar",
-  description: "Defnem Kuyumculuk'un özenle hazırlanmış altın ve pırlanta koleksiyonları.",
+  description: "Defne Kuyumculuk'un özenle hazırlanmış altın ve pırlanta koleksiyonları.",
+  alternates: { canonical: "/koleksiyonlar" },
 };
 
 export default async function CollectionsPage() {

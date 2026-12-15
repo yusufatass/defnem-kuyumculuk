@@ -6,6 +6,10 @@ import { ChevronRight } from "lucide-react";
 import { ProductResults, ProductResultsSkeleton } from "@/components/catalog/product-results";
 import { getCategoryProducts, getCategoryTree } from "@/lib/data";
 import type { Category, CategoryWithChildren } from "@/lib/types";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbLd } from "@/lib/structured-data";
+import { OG_DEFAULTS } from "@/lib/site";
+
 
 export async function generateStaticParams() {
   const tree = await getCategoryTree();
@@ -35,9 +39,20 @@ export async function generateMetadata({ params }: PageProps<"/kategori/[slug]">
   if (!found) return { title: "Kategori bulunamadı" };
 
   const name = found.parent ? `${found.parent.name} ${found.category.name}` : found.category.name;
+  const description = found.category.description ?? `${name} modelleri ve fiyatları · Defne Kuyumculuk`;
+  const path = `/kategori/${found.category.slug}`;
   return {
     title: name,
-    description: found.category.description ?? `${name} modelleri ve fiyatları · Defnem Kuyumculuk`,
+    description,
+    // ?ayar=14 gibi filtreli adresler aynı sayfanın kopyası sayılmasın
+    alternates: { canonical: path },
+    openGraph: {
+      ...OG_DEFAULTS,
+      title: name,
+      description,
+      url: path,
+      ...(found.category.image_url && { images: [found.category.image_url] }),
+    },
   };
 }
 
@@ -54,6 +69,13 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
 
   return (
     <div className="container-luxe py-10 lg:py-14">
+      <JsonLd
+        data={breadcrumbLd([
+          { name: "Anasayfa", path: "/" },
+          ...(parent ? [{ name: parent.name, path: `/kategori/${parent.slug}` }] : []),
+          { name: category.name, path: basePath },
+        ])}
+      />
       <nav aria-label="Sayfa konumu" className="text-xs text-mist">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li><Link href="/" className="hover:text-gold">Anasayfa</Link></li>

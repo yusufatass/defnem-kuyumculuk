@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ExternalLink, FolderTree, Gem, Images, Layers, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
+import { BookOpen, ExternalLink, FolderTree, Gem, Images, Layers, LayoutDashboard, LogOut, Menu, Settings, X } from "lucide-react";
 import { LaurelMark } from "@/components/ui/logo";
 import { signOut } from "@/app/admin/auth-actions";
 
@@ -13,6 +13,7 @@ const links = [
   { href: "/admin/kategoriler", label: "Kategoriler", icon: FolderTree },
   { href: "/admin/koleksiyonlar", label: "Koleksiyonlar", icon: Layers },
   { href: "/admin/bannerlar", label: "Bannerlar", icon: Images },
+  { href: "/admin/rehber", label: "Rehber", icon: BookOpen },
   { href: "/admin/ayarlar", label: "Site Ayarları", icon: Settings },
 ];
 
@@ -25,7 +26,7 @@ export function AdminSidebar({ email }: { email: string }) {
       <Link href="/admin" className="flex items-center gap-3 px-6 py-6" onClick={() => setOpen(false)}>
         <LaurelMark className="h-7 w-7 text-gold" />
         <span className="flex flex-col leading-none">
-          <span className="font-serif text-xl tracking-[0.18em]">DEFNEM</span>
+          <span className="font-serif text-xl tracking-[0.18em]">DEFNE</span>
           <span className="mt-1 text-[9px] uppercase tracking-[0.35em] text-gold">Panel</span>
         </span>
       </Link>
@@ -67,7 +68,7 @@ export function AdminSidebar({ email }: { email: string }) {
     <>
       {/* Mobil üst bar */}
       <div className="fixed inset-x-0 top-0 z-40 flex h-14 items-center justify-between border-b border-line bg-coal px-4 lg:hidden">
-        <span className="font-serif text-lg tracking-[0.18em]">DEFNEM <span className="text-xs text-gold">Panel</span></span>
+        <span className="font-serif text-lg tracking-[0.18em]">DEFNE <span className="text-xs text-gold">Panel</span></span>
         <button onClick={() => setOpen(true)} aria-label="Menü"><Menu className="h-5 w-5" /></button>
       </div>
       <div className="h-14 lg:hidden" />

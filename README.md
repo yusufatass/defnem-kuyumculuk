@@ -1,4 +1,4 @@
-# Defnem Kuyumculuk
+# Defne Kuyumculuk
 
 Altın & pırlanta mücevher vitrin sitesi + satıcı admin paneli.
 

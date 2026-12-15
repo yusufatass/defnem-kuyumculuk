@@ -21,6 +21,9 @@ import {
   whatsappLink,
 } from "@/lib/format";
 import type { Category, Product, ProductStone, StockStatus } from "@/lib/types";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbLd, productLd } from "@/lib/structured-data";
+import { OG_DEFAULTS } from "@/lib/site";
 
 /** Cache Components en az bir parametre ister; hiç ürün yoksa 404'e düşen bir yer tutucu döner. */
 const PLACEHOLDER_SLUG = "__urun__";
@@ -35,9 +38,19 @@ export async function generateMetadata({ params }: PageProps<"/urun/[slug]">): P
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Ürün bulunamadı" };
 
+  const description = product.description?.slice(0, 160) || `${product.name} · ${metalSummary(product)}`;
+  const cover = sortImages(product.product_images)[0];
   return {
     title: product.name,
-    description: product.description?.slice(0, 160) || `${product.name} · ${metalSummary(product)}`,
+    description,
+    alternates: { canonical: `/urun/${product.slug}` },
+    openGraph: {
+      ...OG_DEFAULTS,
+      title: product.name,
+      description,
+      url: `/urun/${product.slug}`,
+      ...(cover && { images: [{ url: cover.url, alt: cover.alt ?? product.name }] }),
+    },
   };
 }
 
@@ -58,6 +71,16 @@ export default async function ProductPage({ params }: PageProps<"/urun/[slug]">)
 
   return (
     <>
+      <JsonLd
+        data={[
+          productLd(product),
+          breadcrumbLd([
+            { name: "Anasayfa", path: "/" },
+            ...trail.map((c) => ({ name: c.name, path: `/kategori/${c.slug}` })),
+            { name: product.name, path: `/urun/${product.slug}` },
+          ]),
+        ]}
+      />
       <div className="container-luxe py-10 lg:py-14">
         <Breadcrumb trail={trail} current={product.name} />
 
